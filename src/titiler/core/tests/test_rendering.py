@@ -115,3 +115,12 @@ def test_rendering():
             assert data_converted[:, 2, 2].tolist() == [100, 100, 100, 50]
             # Non-masked from CMAP
             assert data_converted[:, 3, 3].tolist() == [255, 255, 255, 255]
+
+
+def test_auto_partial_alpha():
+    """A nonzero alpha can still be translucent."""
+    image = ImageData(numpy.ones((1, 16, 16), dtype="uint8"))
+    content, media = render_image(image, colormap={1: (100, 100, 100, 50)})
+    assert media == "image/png"
+    with MemoryFile(content) as mem, mem.open() as dataset:
+        assert dataset.read()[:, 0, 0].tolist() == [100, 100, 100, 50]
