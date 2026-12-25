@@ -89,7 +89,13 @@ def render_image(  # noqa: C901
 
     # If output_format is not set, we choose between JPEG and PNG
     if not output_format:
-        output_format = ImageType.jpeg if mask.all() else ImageType.png
+        if mask.dtype.kind == "b":
+            fully_opaque = bool(mask.all())
+        elif mask.dtype.kind in "iu":
+            fully_opaque = bool(numpy.all(mask == numpy.iinfo(mask.dtype).max))
+        else:
+            fully_opaque = bool(mask.all())
+        output_format = ImageType.jpeg if fully_opaque else ImageType.png
 
     # format-specific valid dtypes
     format_dtypes = {
